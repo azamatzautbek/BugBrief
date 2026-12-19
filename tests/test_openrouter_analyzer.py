@@ -71,3 +71,26 @@ def test_invalid_twice_raises():
 def test_missing_key_raises():
     with pytest.raises(AnalyzerError):
         OpenRouterAnalyzer(api_key=None, model="m")
+
+
+def test_fallback_to_next_model_when_provider_is_down():
+    down = {"error": {"message": "Provider returned error", "code": 400}}
+    sent, queue = [], [(400, down), (200, completion(VALID, model="b/second:free"))]
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        status, body = queue.pop(0)
+        return httpx.Response(status, json=body)
+
+    a = OpenRouterAnalyzer(api_key="k", model="a/first:free, b/second:free",
+                           client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert [s["model"] for s in sent] == ["a/first:free", "b/second:free"]
+    assert a.model == "b/second:free" and a.models[0] == "b/second:free"
+
+
+def test_all_models_down_raises():
+    down = {"error": {"message": "Provider returned error"}}
+    a, _ = make([(400, down)])
+    with pytest.raises(AnalyzerError, match="No free model"):
+        a.analyze("save gives 500 error")

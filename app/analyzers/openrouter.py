@@ -20,6 +20,10 @@ log = logging.getLogger(__name__)
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
+class _ProviderDown(Exception):
+    """The chosen free model / provider cannot answer now (try another model)."""
+
+
 class OpenRouterAnalyzer:
     name = "openrouter"
 
@@ -28,15 +32,33 @@ class OpenRouterAnalyzer:
         if not api_key and client is None:
             raise AnalyzerError("OPENROUTER_API_KEY is not set")
         self.api_key = api_key
-        self.model = model
+        # OPENROUTER_MODEL may list several models separated by commas: if a free provider is down
+        # ("DEGRADED", 404, 5xx) we try the next one. The first model that works is kept.
+        self.models = [m.strip() for m in model.split(",") if m.strip()]
+        self.model = self.models[0]
         self.client = client or httpx.Client(timeout=90)
         self.max_retries = max_retries
         self.rate_limit_retries = rate_limit_retries
         self.last_model: str | None = None  # the model that really answered (logged in the evaluation)
 
     def _post(self, messages: list[dict]) -> dict:
+        errors = []
+        for model in list(self.models):
+            try:
+                data = self._post_one(model, messages)
+            except _ProviderDown as e:
+                errors.append(f"{model}: {e}")
+                log.warning("Model %s is not available, trying the next one: %s", model, e)
+                self.models.remove(model)
+                self.models.append(model)  # move it to the end of the list
+                continue
+            self.model = model
+            return data
+        raise AnalyzerError("No free model is available right now: " + " | ".join(errors))
+
+    def _post_one(self, model: str, messages: list[dict]) -> dict:
         body = {
-            "model": self.model,
+            "model": model,
             "temperature": 0,
             "max_tokens": 1500,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
@@ -56,11 +78,13 @@ class OpenRouterAnalyzer:
                 log.warning("OpenRouter rate limit, waiting %.0fs", wait)
                 time.sleep(wait)
                 continue
+            if r.status_code in (401, 402, 403):
+                raise AnalyzerError(f"OpenRouter returned {r.status_code} (check the API key): {r.text[:300]}")
             if r.status_code != 200:
-                raise AnalyzerError(f"OpenRouter returned {r.status_code}: {r.text[:300]}")
+                raise _ProviderDown(f"{r.status_code} {r.text[:200]}")
             data = r.json()
             if "error" in data:
-                raise AnalyzerError(f"OpenRouter error: {data['error']}")
+                raise _ProviderDown(str(data["error"])[:200])
             self.last_model = data.get("model")
             return data
         raise AnalyzerError("OpenRouter rate limit: too many retries")

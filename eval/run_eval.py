@@ -80,11 +80,16 @@ def run(analyzer_name: str) -> dict:
         try:
             rep = analyzer.analyze(c["description"])
         except AnalyzerError as e:
+            print(f"  {c['id']}: ERROR {str(e)[:160]}")
             rows.append({"id": c["id"], "error": str(e)})
             fn += len(c["missing"])
+            if valid == 0 and len(rows) >= 3:
+                raise SystemExit("\nThe first 3 cases all failed, stopping to save the free daily quota.\n"
+                                 "Check the key / OPENROUTER_MODEL and try again. Nothing was saved.")
             continue
         latencies.append(time.perf_counter() - t0)
         valid += 1
+        print(f"  {c['id']}: ok ({getattr(analyzer, 'model', analyzer_name)}, {latencies[-1]:.1f}s)")
         pred, gold = set(rep.missing_info), set(c["missing"])
         tp += len(pred & gold); fp += len(pred - gold); fn += len(gold - pred)
         for f in REQUIRED_FIELDS:
@@ -112,7 +117,7 @@ def run(analyzer_name: str) -> dict:
         "missing_info_per_field": {f: prf(*v) for f, v in per_field.items()},
         "severity": {"accuracy": round(sev_ok / n, 3), "within_one_level": round(sev_near / n, 3)},
         "questions": {"avg_per_report": round(questions / max(valid, 1), 2),
-                      "missing_fields_with_question": round(covered / total_missing_pred, 3) if total_missing_pred else 1.0},
+                      "missing_fields_with_question": round(covered / total_missing_pred, 3) if total_missing_pred else None},
         "avg_latency_s": round(sum(latencies) / len(latencies), 3) if latencies else None,
         "duplicates": eval_duplicates(cases, get_settings().duplicate_threshold),
         "rows": rows,

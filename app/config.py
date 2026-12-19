@@ -39,7 +39,9 @@ def get_settings() -> Settings:
         anthropic_api_key=key,
         model=os.getenv("BUGBRIEF_MODEL", "claude-sonnet-5-5"),
         openrouter_api_key=or_key,
-        openrouter_model=os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free"),
+        openrouter_model=os.getenv(
+            "OPENROUTER_MODEL",
+            "google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-26b-a4b-it:free"),
         analyzer=os.getenv("BUGBRIEF_ANALYZER", default_analyzer).lower(),
         database_url=os.getenv("DATABASE_URL", "sqlite:///./bugbrief.db"),
         duplicate_threshold=float(os.getenv("BUGBRIEF_DUP_THRESHOLD", "0.25")),
