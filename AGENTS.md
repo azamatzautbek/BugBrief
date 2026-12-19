@@ -4,8 +4,9 @@ You are working on **BugBrief**, a FastAPI app that turns rough bug descriptions
 bug reports with Claude. Read `PLAN.md` before you start.
 
 ## Rules
-1. Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Anthropic SDK, vanilla JS. Do not add a
-   frontend framework or new dependencies without asking.
+1. Stack: Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Anthropic SDK. The built-in page in
+   `app/static/` is vanilla JS; the React (Vite) frontend is in `frontend/`. Do not add new frameworks
+   or dependencies without asking, and do not overwrite `frontend/`.
 2. Never put API keys or tokens in code, tests or logs. Read them from environment variables
    (`app/config.py`). `.env` must stay in `.gitignore`.
 3. The model must answer through the `submit_bug_report` tool. Do not parse free text with regex.

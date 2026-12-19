@@ -35,7 +35,8 @@ The React frontend lives in `frontend/`. The backend also serves a small static 
 The proposal planned OpenAI Codex. For the backend the main agent was **Claude** (an agentic session
 that planned, wrote, ran and fixed the code and the tests in the repository). Reason: the same vendor as
 the model in the product, and it ran the tests itself after each change.
-_Darkhan: add here which tool you used for the frontend part and why._
+The React frontend in `frontend/` was started before the backend; the backend allows CORS for its Vite dev
+server so both frontends use the same API.
 
 ## Where the agent was wrong and how we noticed
 1. **Regex word boundary bug.** The agent wrote the severity rule `\b(crash|freez)\b`. It does not match
@@ -50,7 +51,15 @@ _Darkhan: add here which tool you used for the frontend part and why._
 4. **A claim it did not check.** While writing D4 the agent first wrote that lowering the threshold to 0.2
    "also gives false alarms". When we ran the threshold sweep (0.15 / 0.2 / 0.25 / 0.35) it turned out
    0.2 gives none. Lesson: ask the agent to run the experiment before writing the conclusion.
-_Add here the cases from your own sessions._
+5. **It did not know the repository.** The agent first built the project in its own folder with its own
+   static page. Only when it cloned our GitHub repository it saw that `frontend/` (React) already existed.
+   I decided to keep the React frontend and add the backend next to it, with CORS for the Vite dev server.
+6. **Layout bug it found itself.** Long example texts in the dropdown pushed the button outside the card.
+   The agent saw it on its own screenshot and fixed it with `min-width: 0` on the select.
+
+## D8. Clean commit history
+One early commit was made from a laptop where git was configured with a different GitHub account. We
+rewrote its author to `azamatzautbek` and force-pushed, so the history shows only the team's accounts.
 
 ## Evaluation results
 See `eval/results/summary.md`. Baseline (rule-based): missing-info F1 0.794 (precision 0.675,
