@@ -1,0 +1,104 @@
+"""OpenRouter analyzer: the same task as ClaudeAnalyzer, but through a free model on OpenRouter.
+
+We switched to it because the team has no budget for the Claude API (see DECISIONS.md D9).
+OpenRouter has an OpenAI-compatible chat completions API with function calling, so the design
+is the same: one forced tool whose parameters are the BugReport JSON schema, Pydantic
+validation, and one retry with the validation error.
+"""
+import json
+import logging
+import time
+
+import httpx
+from pydantic import ValidationError
+
+from app.analyzers.base import AnalyzerError
+from app.analyzers.claude import SYSTEM_PROMPT, TOOL_NAME, _tool_schema
+from app.schemas import BugReport
+
+log = logging.getLogger(__name__)
+API_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+
+class OpenRouterAnalyzer:
+    name = "openrouter"
+
+    def __init__(self, api_key: str | None, model: str, client: httpx.Client | None = None,
+                 max_retries: int = 1, rate_limit_retries: int = 3):
+        if not api_key and client is None:
+            raise AnalyzerError("OPENROUTER_API_KEY is not set")
+        self.api_key = api_key
+        self.model = model
+        self.client = client or httpx.Client(timeout=90)
+        self.max_retries = max_retries
+        self.rate_limit_retries = rate_limit_retries
+        self.last_model: str | None = None  # the model that really answered (logged in the evaluation)
+
+    def _post(self, messages: list[dict]) -> dict:
+        body = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": 1500,
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+            "tools": [{"type": "function", "function": {
+                "name": TOOL_NAME, "description": "Submit the structured bug report.",
+                "parameters": _tool_schema()}}],
+            "tool_choice": {"type": "function", "function": {"name": TOOL_NAME}},
+        }
+        headers = {"Authorization": f"Bearer {self.api_key}", "X-Title": "BugBrief"}
+        for attempt in range(self.rate_limit_retries + 1):
+            try:
+                r = self.client.post(API_URL, json=body, headers=headers)
+            except httpx.HTTPError as e:
+                raise AnalyzerError(f"OpenRouter request failed: {e}") from e
+            if r.status_code == 429 and attempt < self.rate_limit_retries:
+                wait = float(r.headers.get("Retry-After", 5 * (attempt + 1)))
+                log.warning("OpenRouter rate limit, waiting %.0fs", wait)
+                time.sleep(wait)
+                continue
+            if r.status_code != 200:
+                raise AnalyzerError(f"OpenRouter returned {r.status_code}: {r.text[:300]}")
+            data = r.json()
+            if "error" in data:
+                raise AnalyzerError(f"OpenRouter error: {data['error']}")
+            self.last_model = data.get("model")
+            return data
+        raise AnalyzerError("OpenRouter rate limit: too many retries")
+
+    @staticmethod
+    def _extract(data: dict) -> tuple[dict, dict]:
+        try:
+            msg = data["choices"][0]["message"]
+        except (KeyError, IndexError) as e:
+            raise AnalyzerError("OpenRouter returned no message") from e
+        for call in msg.get("tool_calls") or []:
+            fn = call.get("function", {})
+            if fn.get("name") == TOOL_NAME:
+                try:
+                    return json.loads(fn.get("arguments") or "{}"), msg
+                except json.JSONDecodeError as e:
+                    raise AnalyzerError(f"Tool arguments are not valid JSON: {e}") from e
+        raise AnalyzerError("The model did not call the submit_bug_report tool")
+
+    def analyze(self, description: str) -> BugReport:
+        messages: list[dict] = [{"role": "user", "content": f"Bug description:\n<<<\n{description}\n>>>"}]
+        last_error = ""
+        for attempt in range(self.max_retries + 1):
+            data = self._post(messages)
+            try:
+                args, msg = self._extract(data)
+                return BugReport.model_validate(args)
+            except (ValidationError, AnalyzerError) as e:
+                last_error = str(e)
+                log.warning("Invalid report from %s (attempt %s): %s", self.model, attempt + 1, last_error)
+                calls = (data.get("choices") or [{}])[0].get("message", {}).get("tool_calls") or []
+                if calls:
+                    messages += [
+                        {"role": "assistant", "content": None, "tool_calls": calls},
+                        {"role": "tool", "tool_call_id": calls[0].get("id", "call_0"),
+                         "content": f"Validation failed, call the tool again with fixed JSON:\n{last_error}"},
+                    ]
+                else:
+                    messages.append({"role": "user", "content":
+                                     f"You must call the {TOOL_NAME} tool. Error: {last_error}"})
+        raise AnalyzerError(f"The model returned an invalid report: {last_error}")

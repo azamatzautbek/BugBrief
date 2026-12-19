@@ -25,6 +25,9 @@ def build_analyzer() -> Analyzer:
     if s.analyzer == "claude":
         from app.analyzers.claude import ClaudeAnalyzer
         return ClaudeAnalyzer(api_key=s.anthropic_api_key, model=s.model)
+    if s.analyzer == "openrouter":
+        from app.analyzers.openrouter import OpenRouterAnalyzer
+        return OpenRouterAnalyzer(api_key=s.openrouter_api_key, model=s.openrouter_model)
     return BaselineAnalyzer()
 
 
