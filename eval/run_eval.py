@@ -3,6 +3,7 @@
 Usage:
     python -m eval.run_eval --analyzer baseline
     python -m eval.run_eval --analyzer claude        # needs ANTHROPIC_API_KEY
+    python -m eval.run_eval --analyzer openrouter    # needs OPENROUTER_API_KEY (free model)
     python -m eval.run_eval --compare                # table from saved results
 
 Test set: eval/dataset.jsonl, 18 rough bug descriptions labelled by hand (missing fields, severity,
@@ -37,6 +38,10 @@ def get_analyzer(name: str):
         from app.analyzers.claude import ClaudeAnalyzer
         s = get_settings()
         return ClaudeAnalyzer(api_key=s.anthropic_api_key, model=s.model)
+    if name == "openrouter":
+        from app.analyzers.openrouter import OpenRouterAnalyzer
+        s = get_settings()
+        return OpenRouterAnalyzer(api_key=s.openrouter_api_key, model=s.openrouter_model)
     from app.analyzers.baseline import BaselineAnalyzer
     return BaselineAnalyzer()
 
@@ -92,13 +97,15 @@ def run(analyzer_name: str) -> dict:
         questions += len(rep.follow_up_questions)
         total_missing_pred += len(pred)
         covered += min(len(rep.follow_up_questions), len(pred))
-        rows.append({"id": c["id"], "pred_missing": sorted(pred), "gold_missing": sorted(gold),
+        rows.append({"id": c["id"], "answered_by": getattr(analyzer, "last_model", None) or analyzer_name,
+                     "pred_missing": sorted(pred), "gold_missing": sorted(gold),
                      "pred_severity": rep.severity, "gold_severity": c["severity"],
                      "title": rep.title, "questions": rep.follow_up_questions})
     n = len(cases)
     result = {
         "analyzer": analyzer_name,
-        "model": get_settings().model if analyzer_name == "claude" else None,
+        "model": {"claude": get_settings().model,
+                  "openrouter": get_settings().openrouter_model}.get(analyzer_name),
         "cases": n,
         "valid_rate": round(valid / n, 3),
         "missing_info": {**prf(tp, fp, fn), "exact_set_match": round(exact / n, 3)},
@@ -124,11 +131,11 @@ def summary_line(r: dict) -> list[str]:
 def compare() -> str:
     header = ["analyzer", "valid", "missing P", "missing R", "missing F1", "exact set", "severity acc", "severity ±1"]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    for name in ["baseline", "claude"]:
+    for name in ["baseline", "openrouter", "claude"]:
         p = RESULTS / f"{name}.json"
         if p.exists():
             lines.append("| " + " | ".join(summary_line(json.loads(p.read_text(encoding="utf-8")))) + " |")
-        else:
+        elif name != "claude":
             lines.append(f"| {name} | not run yet |" + " |" * (len(header) - 2))
     table = "\n".join(lines)
     (RESULTS / "summary.md").write_text(table + "\n", encoding="utf-8")
@@ -137,7 +144,7 @@ def compare() -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--analyzer", choices=["baseline", "claude"], default="baseline")
+    ap.add_argument("--analyzer", choices=["baseline", "openrouter", "claude"], default="baseline")
     ap.add_argument("--compare", action="store_true")
     a = ap.parse_args()
     if not a.compare:
