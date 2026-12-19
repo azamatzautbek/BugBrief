@@ -92,6 +92,9 @@ def run(analyzer_name: str) -> dict:
         latencies.append(time.perf_counter() - t0)
         valid += 1
         print(f"  {c['id']}: ok ({getattr(analyzer, 'model', analyzer_name)}, {latencies[-1]:.1f}s)")
+        RESULTS.mkdir(exist_ok=True)  # keep progress if the run is interrupted
+        (RESULTS / f"{analyzer_name}.partial.json").write_text(
+            json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
         pred, gold = set(rep.missing_info), set(c["missing"])
         tp += len(pred & gold); fp += len(pred - gold); fn += len(gold - pred)
         for f in REQUIRED_FIELDS:
@@ -123,6 +126,8 @@ def run(analyzer_name: str) -> dict:
                       "missing_fields_with_question": round(covered / total_missing_pred, 3) if total_missing_pred else None},
         "avg_latency_s": round(sum(latencies) / len(latencies), 3) if latencies else None,
         "answered_by": sorted({r.get("answered_by") for r in rows if "error" not in r} - {None}),
+        "json_as_text_fallbacks": getattr(analyzer, "text_fallbacks", 0),
+        "errors": [r for r in rows if "error" in r],
         "duplicates": eval_duplicates(cases, get_settings().duplicate_threshold),
         "rows": rows,
     }

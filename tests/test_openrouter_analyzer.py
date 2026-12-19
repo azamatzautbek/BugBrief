@@ -110,3 +110,20 @@ def test_upstream_429_switches_model_without_waiting():
                            client=httpx.Client(transport=httpx.MockTransport(handler)))
     assert a.analyze("save gives 500 error").severity == "high"
     assert len(sent) == 2
+
+
+def test_json_as_text_is_accepted():
+    text = {"model": "m", "choices": [{"message": {"role": "assistant",
+            "content": "Here is the report:\n```json\n" + json.dumps(VALID) + "\n```"}}]}
+    a, sent = make([(200, text)])
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert a.text_fallbacks == 1 and len(sent) == 1
+
+
+def test_broken_tool_json_is_not_echoed_back():
+    broken = {"model": "m", "choices": [{"message": {"role": "assistant", "content": None, "tool_calls": [
+        {"id": "c1", "type": "function", "function": {"name": TOOL_NAME, "arguments": '{"title": "x'}}]}}]}
+    a, sent = make([(200, broken), (200, completion(VALID))])
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert all("tool_calls" not in m for m in sent[1]["messages"])
+    assert sent[1]["messages"][-1]["role"] == "user"

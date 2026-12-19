@@ -82,6 +82,13 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    model at once (only our own 20/min limit is waited for), the list has 7 models with `openrouter/free`
    as the last resort, and the evaluation waits 3.5 s between cases. Because the last resort can be a
    random model, every result row records `answered_by`, and the summary lists which models answered.
+   Third run: `recursive/flint-v1.1:free` answered (6 of the first 10 cases) but slowly (60–100 s) and often
+   wrote the JSON as plain text instead of calling the tool. Worse, a bug in the agent's retry: when the
+   tool arguments were broken JSON, it echoed them back in the history, providers rejected that with
+   HTTP 400 and the code treated it as "model down" and walked through all models. Fixes: broken tool JSON
+   is never echoed back; JSON written as text is accepted (outermost `{...}` + `json.loads`, still validated
+   by Pydantic; counted in `json_as_text_fallbacks`); the paid-only `particle-1` was removed; progress is
+   saved after each case.
 
 ## D8. Clean commit history
 One early commit was made from a laptop where git was configured with a different GitHub account. We

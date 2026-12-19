@@ -41,7 +41,7 @@ def get_settings() -> Settings:
         openrouter_api_key=or_key,
         openrouter_model=os.getenv(
             "OPENROUTER_MODEL",
-            "google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,particle-ai/particle-1:free,"
+            "google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,"
             "recursive/flint-v1.1:free,nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3-ultra-550b-a55b:free,"
             "openrouter/free"),
         analyzer=os.getenv("BUGBRIEF_ANALYZER", default_analyzer).lower(),

@@ -20,6 +20,10 @@ log = logging.getLogger(__name__)
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
+class _BadJson(AnalyzerError):
+    """The model called the tool but the arguments are broken JSON."""
+
+
 class _ProviderDown(Exception):
     """The chosen free model / provider cannot answer now (try another model)."""
 
@@ -40,6 +44,7 @@ class OpenRouterAnalyzer:
         self.max_retries = max_retries
         self.rate_limit_retries = rate_limit_retries
         self.last_model: str | None = None  # the model that really answered (logged in the evaluation)
+        self.text_fallbacks = 0  # how many answers came as JSON text instead of a tool call
 
     def _post(self, messages: list[dict]) -> dict:
         errors = []
@@ -93,7 +98,22 @@ class OpenRouterAnalyzer:
         raise AnalyzerError("OpenRouter rate limit: too many retries")
 
     @staticmethod
-    def _extract(data: dict) -> tuple[dict, dict]:
+    def _json_from_text(text: str) -> dict | None:
+        """Fallback for weak free models that write the JSON as text instead of calling the tool.
+        No regex: take the outermost {...} and let json.loads decide. Pydantic still validates it."""
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            return None
+        try:
+            obj = json.loads(text[start:end + 1])
+        except json.JSONDecodeError:
+            return None
+        if isinstance(obj, dict) and isinstance(obj.get("arguments"), dict):  # {"name":..., "arguments": {...}}
+            obj = obj["arguments"]
+        return obj if isinstance(obj, dict) else None
+
+    def _extract(self, data: dict) -> tuple[dict, bool]:
+        """Returns (arguments, from_tool_call)."""
         try:
             msg = data["choices"][0]["message"]
         except (KeyError, IndexError) as e:
@@ -102,9 +122,13 @@ class OpenRouterAnalyzer:
             fn = call.get("function", {})
             if fn.get("name") == TOOL_NAME:
                 try:
-                    return json.loads(fn.get("arguments") or "{}"), msg
+                    return json.loads(fn.get("arguments") or "{}"), True
                 except json.JSONDecodeError as e:
-                    raise AnalyzerError(f"Tool arguments are not valid JSON: {e}") from e
+                    raise _BadJson(f"Tool arguments are not valid JSON: {e}") from e
+        args = self._json_from_text(msg.get("content") or "")
+        if args is not None:
+            self.text_fallbacks += 1
+            return args, False
         raise AnalyzerError("The model did not call the submit_bug_report tool")
 
     def analyze(self, description: str) -> BugReport:
@@ -112,14 +136,17 @@ class OpenRouterAnalyzer:
         last_error = ""
         for attempt in range(self.max_retries + 1):
             data = self._post(messages)
+            from_tool = False
             try:
-                args, msg = self._extract(data)
+                args, from_tool = self._extract(data)
                 return BugReport.model_validate(args)
             except (ValidationError, AnalyzerError) as e:
                 last_error = str(e)
                 log.warning("Invalid report from %s (attempt %s): %s", self.model, attempt + 1, last_error)
                 calls = (data.get("choices") or [{}])[0].get("message", {}).get("tool_calls") or []
-                if calls:
+                # Only echo the tool call back when its JSON is valid: providers reject a history that
+                # contains broken tool arguments (HTTP 400), which looked like "model is down".
+                if calls and from_tool and not isinstance(e, _BadJson):
                     messages += [
                         {"role": "assistant", "content": None, "tool_calls": calls},
                         {"role": "tool", "tool_call_id": calls[0].get("id", "call_0"),
