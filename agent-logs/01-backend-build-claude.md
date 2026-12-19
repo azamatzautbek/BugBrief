@@ -2,7 +2,7 @@
 
 Date: 19 Dec 2026 · Member: Zautbek Azamat · Tool: Claude (agentic session with shell, file editing
 and test runs in a cloud workspace). This is a summary of the session; the full conversation export
-is attached by the member as `01-backend-build-claude-export.*`.
+is exported from the Claude app by the member.
 
 ## Prompt (short)
 > Read our proposal (BugBrief_Proposal.docx) and the Final Project requirements page, then build the
@@ -23,7 +23,17 @@ is attached by the member as `01-backend-build-claude-export.*`.
    changed 0.35 → 0.25 and the limitation written down.
 8. Could not run `--analyzer claude`: no API key and no network access to the API in its sandbox.
    It said so and left the Claude numbers to be produced locally instead of inventing them.
-9. Took screenshots of the running app (headless Chrome) for the report.
+9. Took screenshots of the running app (headless Chrome) for the report; found and fixed a CSS overflow bug
+   on its own screenshot.
+10. Wrote the final report (Word) and the revised proposal.
+11. Cloned our GitHub repository, found the existing React frontend, added the backend next to it with
+    CORS, committed in small steps and pushed.
 
 ## What the member checked / decided
-- _Fill in: what you changed after reading the code, which labels you changed, what you asked again._
+- Gave the agent our proposal and the course announcement, and signed in to Canvas myself so it could read
+  the full requirements.
+- Asked for a report with screenshots in student format.
+- When the agent cloned the repository, decided to keep the existing React frontend.
+- Decided that only our own accounts appear in the history; approved rewriting one commit author and the
+  force push.
+- Did not accept invented Claude numbers: the Claude evaluation is run with our own key.
