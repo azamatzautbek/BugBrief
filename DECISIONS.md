@@ -77,6 +77,11 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    valid rate 0.0 for all 18 cases — it also used 18 of our 50 free daily requests. Fixes:
    `OPENROUTER_MODEL` is now a fallback list (the next model is tried when a provider is down), and the
    evaluation stops after the first 3 failures instead of burning the quota.
+   On the second run the Google Gemma free models answered "temporarily rate-limited upstream" (429), and
+   the agent's code waited 5+10+15 s before trying the next model. Now an upstream 429 switches to the next
+   model at once (only our own 20/min limit is waited for), the list has 7 models with `openrouter/free`
+   as the last resort, and the evaluation waits 3.5 s between cases. Because the last resort can be a
+   random model, every result row records `answered_by`, and the summary lists which models answered.
 
 ## D8. Clean commit history
 One early commit was made from a laptop where git was configured with a different GitHub account. We

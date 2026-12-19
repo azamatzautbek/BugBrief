@@ -51,7 +51,7 @@ def test_no_tool_call_then_tool_call():
 
 
 def test_rate_limit_is_retried():
-    a, _ = make([(429, {"error": "rate limited"}), (200, completion(VALID))])
+    a, _ = make([(429, {"error": "slow down"}), (200, completion(VALID))])
     assert a.analyze("save gives 500 error").severity == "high"
 
 
@@ -94,3 +94,19 @@ def test_all_models_down_raises():
     a, _ = make([(400, down)])
     with pytest.raises(AnalyzerError, match="No free model"):
         a.analyze("save gives 500 error")
+
+
+def test_upstream_429_switches_model_without_waiting():
+    busy = {"error": {"message": "Provider returned error", "code": 429,
+                      "metadata": {"raw": "temporarily rate-limited upstream"}}}
+    sent, queue = [], [(429, busy), (200, completion(VALID, model="b/second:free"))]
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        status, body = queue.pop(0)
+        return httpx.Response(status, json=body, headers={"Retry-After": "60"})
+
+    a = OpenRouterAnalyzer(api_key="k", model="a/first:free,b/second:free",
+                           client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert len(sent) == 2

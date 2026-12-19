@@ -75,7 +75,9 @@ def run(analyzer_name: str) -> dict:
     exact = sev_ok = sev_near = valid = 0
     questions = covered = total_missing_pred = 0
     latencies, rows = [], []
-    for c in cases:
+    for i, c in enumerate(cases):
+        if analyzer_name == "openrouter" and i:
+            time.sleep(3.5)  # free models: max 20 requests per minute
         t0 = time.perf_counter()
         try:
             rep = analyzer.analyze(c["description"])
@@ -103,6 +105,7 @@ def run(analyzer_name: str) -> dict:
         total_missing_pred += len(pred)
         covered += min(len(rep.follow_up_questions), len(pred))
         rows.append({"id": c["id"], "answered_by": getattr(analyzer, "last_model", None) or analyzer_name,
+                     "requested_model": getattr(analyzer, "model", None),
                      "pred_missing": sorted(pred), "gold_missing": sorted(gold),
                      "pred_severity": rep.severity, "gold_severity": c["severity"],
                      "title": rep.title, "questions": rep.follow_up_questions})
@@ -119,6 +122,7 @@ def run(analyzer_name: str) -> dict:
         "questions": {"avg_per_report": round(questions / max(valid, 1), 2),
                       "missing_fields_with_question": round(covered / total_missing_pred, 3) if total_missing_pred else None},
         "avg_latency_s": round(sum(latencies) / len(latencies), 3) if latencies else None,
+        "answered_by": sorted({r.get("answered_by") for r in rows if "error" not in r} - {None}),
         "duplicates": eval_duplicates(cases, get_settings().duplicate_threshold),
         "rows": rows,
     }

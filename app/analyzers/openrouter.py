@@ -73,6 +73,9 @@ class OpenRouterAnalyzer:
                 r = self.client.post(API_URL, json=body, headers=headers)
             except httpx.HTTPError as e:
                 raise AnalyzerError(f"OpenRouter request failed: {e}") from e
+            if r.status_code == 429 and ("Provider returned error" in r.text or "upstream" in r.text):
+                # This free model is overloaded at its provider: do not wait, try the next model.
+                raise _ProviderDown(f"429 upstream: {model} is busy")
             if r.status_code == 429 and attempt < self.rate_limit_retries:
                 wait = float(r.headers.get("Retry-After", 5 * (attempt + 1)))
                 log.warning("OpenRouter rate limit, waiting %.0fs", wait)
