@@ -1,0 +1,73 @@
+"""Tests for OpenRouterAnalyzer with a fake HTTP transport (no network, no key)."""
+import json
+
+import httpx
+import pytest
+
+from app.analyzers.base import AnalyzerError
+from app.analyzers.claude import TOOL_NAME
+from app.analyzers.openrouter import OpenRouterAnalyzer
+from tests.test_claude_analyzer import VALID
+
+
+def completion(args, model="test/free-model"):
+    return {"model": model, "choices": [{"message": {"role": "assistant", "content": None, "tool_calls": [
+        {"id": "call_1", "type": "function", "function": {"name": TOOL_NAME, "arguments": json.dumps(args)}}]}}]}
+
+
+def make(responses):
+    """responses: list of (status, json_body). Returns analyzer and the list of sent bodies."""
+    sent, queue = [], list(responses)
+
+    def handler(request: httpx.Request):
+        sent.append(json.loads(request.content))
+        status, body = queue.pop(0)
+        return httpx.Response(status, json=body, headers={"Retry-After": "0"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return OpenRouterAnalyzer(api_key="test", model="test/free-model", client=client), sent
+
+
+def test_valid_tool_call_is_parsed():
+    a, sent = make([(200, completion(VALID))])
+    rep = a.analyze("save gives 500 error")
+    assert rep.severity == "high"
+    assert sent[0]["tool_choice"]["function"]["name"] == TOOL_NAME
+    assert sent[0]["temperature"] == 0
+    assert a.last_model == "test/free-model"
+
+
+def test_invalid_then_valid_retries_with_tool_message():
+    a, sent = make([(200, completion(dict(VALID, severity="urgent"))), (200, completion(VALID))])
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert sent[1]["messages"][-1]["role"] == "tool"
+
+
+def test_no_tool_call_then_tool_call():
+    no_tool = {"model": "m", "choices": [{"message": {"role": "assistant", "content": "Here is the report..."}}]}
+    a, sent = make([(200, no_tool), (200, completion(VALID))])
+    assert a.analyze("save gives 500 error").title.startswith("500")
+    assert sent[1]["messages"][-1]["role"] == "user"
+
+
+def test_rate_limit_is_retried():
+    a, _ = make([(429, {"error": "rate limited"}), (200, completion(VALID))])
+    assert a.analyze("save gives 500 error").severity == "high"
+
+
+def test_http_error_raises():
+    a, _ = make([(401, {"error": "bad key"})])
+    with pytest.raises(AnalyzerError, match="401"):
+        a.analyze("save gives 500 error")
+
+
+def test_invalid_twice_raises():
+    bad = completion(dict(VALID, severity="urgent"))
+    a, _ = make([(200, bad), (200, bad)])
+    with pytest.raises(AnalyzerError):
+        a.analyze("save gives 500 error")
+
+
+def test_missing_key_raises():
+    with pytest.raises(AnalyzerError):
+        OpenRouterAnalyzer(api_key=None, model="m")
