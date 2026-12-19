@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 * {
@@ -8,9 +7,10 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   background: #f4f6fb;
   color: #172033;
+  line-height: 1.5;
 }
 
 .container {
@@ -34,24 +34,42 @@ header p {
   color: #c7d2fe;
 }
 
+/* Two columns: the form and the report on the left, saved reports on the right. */
+.layout {
+  width: 92%;
+  max-width: 1120px;
+  margin: 40px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+
 main {
-  width: 90%;
-  max-width: 750px;
-  margin: 65px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card {
   background: white;
-  padding: 40px;
+  padding: 32px;
   border-radius: 18px;
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
 }
 
-main h2 {
-  font-size: 27px;
-  margin-bottom: 12px;
+.card h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
 }
 
-main > p {
+.hint,
+.muted {
   color: #64748b;
-  margin-bottom: 25px;
+}
+
+.hint {
+  margin-bottom: 20px;
 }
 
 textarea {
@@ -70,8 +88,25 @@ textarea:focus {
   border-color: #4f46e5;
 }
 
+.counter {
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
 button {
-  margin-top: 20px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.primary {
+  margin-top: 14px;
   width: 100%;
   padding: 16px;
   border: none;
@@ -80,30 +115,277 @@ button {
   color: white;
   font-size: 16px;
   font-weight: 700;
-  cursor: pointer;
   transition: 0.2s;
 }
 
-button:hover {
+.primary:hover:not(:disabled) {
   background: #3730a3;
 }
 
-.result {
-  margin-top: 30px;
-  padding: 22px;
+.secondary {
+  padding: 10px 18px;
+  border: 1px solid #4f46e5;
+  border-radius: 10px;
+  background: white;
+  color: #4f46e5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.secondary:hover {
   background: #eef2ff;
-  border-radius: 12px;
+}
+
+.link {
+  border: none;
+  background: none;
+  color: #9a3412;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.error {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+/* Loading */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #475569;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #c7d2fe;
+  border-top-color: #4f46e5;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Report */
+.report {
   border-left: 4px solid #4f46e5;
 }
 
-.result h3 {
-  margin-bottom: 12px;
+.report-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
-.result pre {
+.bug-id {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.report h3 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin: 24px 0 8px;
+}
+
+.report ol,
+.report ul {
+  padding-left: 22px;
+}
+
+.report li + li {
+  margin-top: 4px;
+}
+
+.severity-reason {
+  color: #475569;
+}
+
+/* Severity badge colours */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.badge-medium {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.badge-low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.duplicate-warning {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+}
+
+.duplicate-warning ul {
+  margin-top: 6px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+}
+
+.field h4 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin: 24px 0 8px;
+}
+
+.not-provided {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.complete {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.original {
+  margin-top: 24px;
+  color: #475569;
+}
+
+.original summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.original p {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
   white-space: pre-wrap;
-  font-family: inherit;
-  line-height: 1.7;
+}
+
+.report-actions {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Saved reports */
+.saved {
+  padding: 24px;
+  position: sticky;
+  top: 24px;
+}
+
+.saved h2 {
+  font-size: 20px;
+}
+
+.saved ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.saved-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.saved-item:hover:not(:disabled) {
+  border-color: #a5b4fc;
+  background: #f8faff;
+}
+
+.saved-item.active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+
+.saved-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.saved-title {
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.saved-meta {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 footer {
@@ -114,9 +396,29 @@ footer {
   font-size: 13px;
 }
 
+/* Phones and narrow windows: one column */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    margin: 24px auto;
+  }
+
+  .saved {
+    position: static;
+  }
+}
+
 @media (max-width: 600px) {
-  main {
-    padding: 25px;
-    margin: 35px auto;
+  .card {
+    padding: 22px;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .report-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
