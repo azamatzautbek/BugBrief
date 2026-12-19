@@ -1,0 +1,61 @@
+# DECISIONS
+
+## D1. Structured output through a forced tool call
+**Decision:** Claude answers by calling `submit_bug_report`, whose input schema is generated from the
+Pydantic `BugReport` model (`tool_choice = {"type": "tool"}`), at temperature 0.
+**Why:** asking for "JSON in the answer" gives text around the JSON and broken quotes. With one schema
+for the tool, the API, the DB and the tests, a change in the model is a change in one place.
+
+## D2. Validation + one retry
+If the tool input fails Pydantic validation (for example a severity value that is not in the list),
+we send the validation error back as a `tool_result` with `is_error: true` and ask again, once.
+After a second failure the API returns **502** instead of saving a broken report. Covered by tests.
+
+## D3. Rule-based baseline
+We kept a regex/keyword analyzer. It lets the app and the tests run without a key, and it is the
+baseline the evaluation compares against: if Claude were not clearly better, the AI feature would not
+be worth its cost.
+
+## D4. Duplicates with hand-written TF-IDF, not embeddings
+Embeddings would need a second API or a large local model. For short bug texts TF-IDF is enough for an
+MVP and has no cost. **Threshold:** with 0.35 the evaluation found only 1 of 2 duplicate pairs
+("profile photo upload is broken" vs "upload a profile picture…" share few words). At 0.20–0.25 both
+pairs are found with no false alarm, at 0.15 one false alarm appears. We set **0.25**.
+Honest limitation: the threshold was chosen on the same 18 cases we evaluate on, so the duplicate score
+is optimistic; TF-IDF still cannot see synonyms ("photo" vs "picture"). Next step would be embeddings.
+
+## D5. SQLite by default, PostgreSQL by `DATABASE_URL`
+The README must work on a clean machine without installing a database server.
+
+## D6. Static page served by FastAPI (plus the React frontend)
+The React frontend lives in `frontend/`. The backend also serves a small static page so the README demo needs no Node build step. One `index.html`, `app.js`, `style.css`. All user text is inserted with
+`textContent` to avoid HTML injection.
+
+## D7. Tool choice (recorded switch)
+The proposal planned OpenAI Codex. For the backend the main agent was **Claude** (an agentic session
+that planned, wrote, ran and fixed the code and the tests in the repository). Reason: the same vendor as
+the model in the product, and it ran the tests itself after each change.
+_Darkhan: add here which tool you used for the frontend part and why._
+
+## Where the agent was wrong and how we noticed
+1. **Regex word boundary bug.** The agent wrote the severity rule `\b(crash|freez)\b`. It does not match
+   "crashes" or "freezes". We noticed because the agent's own test
+   `test_severity_rules` failed ("the app crashes…" was rated *medium*). Fixed to `crash\w*`, `freez\w*`.
+2. **Assuming it can measure Claude.** The agent's sandbox has no API key and no access to
+   api.anthropic.com, so it could not run `--analyzer claude`. The Claude numbers in the report must be
+   produced by us locally with our key — we did not accept placeholder numbers.
+3. **Dataset labels are judgement calls.** The agent proposed the first labels; for example it first marked
+   steps and expected result as missing for "nobody can log in since the last deploy…", then removed them
+   because the steps are obvious. Both team members re-checked every label (rule 7 in AGENTS.md).
+4. **A claim it did not check.** While writing D4 the agent first wrote that lowering the threshold to 0.2
+   "also gives false alarms". When we ran the threshold sweep (0.15 / 0.2 / 0.25 / 0.35) it turned out
+   0.2 gives none. Lesson: ask the agent to run the experiment before writing the conclusion.
+_Add here the cases from your own sessions._
+
+## Evaluation results
+See `eval/results/summary.md`. Baseline (rule-based): missing-info F1 0.794 (precision 0.675,
+recall 0.963), exact set 0.278, severity accuracy 0.611 (0.833 within one level).
+The baseline finds almost every missing field but also flags many fields that are present
+(for example `actual_result` precision 0.1): the keywords cannot tell "it shows a blank page" is an
+actual result. This is exactly where the LLM should help.
+_Claude: fill after running `python -m eval.run_eval --analyzer claude`._
