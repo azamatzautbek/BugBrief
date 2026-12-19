@@ -40,7 +40,7 @@ server so both frontends use the same API.
 
 ## D9. Free model through OpenRouter instead of the paid Claude API
 **Decision:** for the evaluation and the demo we use a free model on OpenRouter
-(`nvidia/nemotron-3-ultra-550b-a55b:free`, chosen because it supports tool calling). The Claude analyzer
+(a fallback list in `OPENROUTER_MODEL`, first `google/gemma-4-31b-it:free`; all of them list tool calling). The Claude analyzer
 stays in the code and works with `ANTHROPIC_API_KEY`.
 **Why:** the Claude API is billed separately from a Claude chat subscription (minimum top-up $5) and our
 team has no budget; the course does not require a paid tool. OpenRouter is OpenAI-compatible with
@@ -70,6 +70,13 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    I decided to keep the React frontend and add the backend next to it, with CORS for the Vite dev server.
 6. **Layout bug it found itself.** Long example texts in the dropdown pushed the button outside the card.
    The agent saw it on its own screenshot and fixed it with `min-width: 0` on the select.
+
+7. **A free model chosen from an old list.** The agent picked `nvidia/nemotron-3-ultra-550b-a55b:free` from a
+   list checked two weeks earlier. On the first real run every request failed with HTTP 400
+   "DEGRADED function cannot be invoked" (the Nvidia provider was down), and the evaluation printed
+   valid rate 0.0 for all 18 cases — it also used 18 of our 50 free daily requests. Fixes:
+   `OPENROUTER_MODEL` is now a fallback list (the next model is tried when a provider is down), and the
+   evaluation stops after the first 3 failures instead of burning the quota.
 
 ## D8. Clean commit history
 One early commit was made from a laptop where git was configured with a different GitHub account. We
