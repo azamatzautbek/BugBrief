@@ -1,0 +1,486 @@
+{
+  "analyzer": "baseline",
+  "model": null,
+  "cases": 18,
+  "valid_rate": 1.0,
+  "missing_info": {
+    "precision": 0.675,
+    "recall": 0.963,
+    "f1": 0.794,
+    "exact_set_match": 0.278
+  },
+  "missing_info_per_field": {
+    "steps_to_reproduce": {
+      "precision": 0.571,
+      "recall": 0.889,
+      "f1": 0.696
+    },
+    "expected_result": {
+      "precision": 0.571,
+      "recall": 1.0,
+      "f1": 0.727
+    },
+    "actual_result": {
+      "precision": 0.1,
+      "recall": 0.5,
+      "f1": 0.167
+    },
+    "environment": {
+      "precision": 0.833,
+      "recall": 1.0,
+      "f1": 0.909
+    },
+    "frequency": {
+      "precision": 0.857,
+      "recall": 1.0,
+      "f1": 0.923
+    },
+    "error_details": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "severity": {
+    "accuracy": 0.611,
+    "within_one_level": 0.833
+  },
+  "questions": {
+    "avg_per_report": 4.28,
+    "missing_fields_with_question": 1.0
+  },
+  "avg_latency_s": 0.0,
+  "duplicates": {
+    "threshold": 0.25,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "rows": [
+    {
+      "id": "b01",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "high",
+      "title": "login doesnt work on the site, pls fix asap",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b02",
+      "pred_missing": [
+        "actual_result"
+      ],
+      "gold_missing": [
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "high",
+      "gold_severity": "high",
+      "title": "When I click \"Save\" on the course edit page after changing the title, the pag...",
+      "questions": [
+        "What actually happened on the screen?"
+      ]
+    },
+    {
+      "id": "b03",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "low",
+      "gold_severity": "low",
+      "title": "the dark mode toggle icon is a bit misaligned on mobile",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b04",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "critical",
+      "title": "After I delete one task from the list, all tasks of the project disappear and...",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b05",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "profile photo upload is broken",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b06",
+      "pred_missing": [
+        "error_details"
+      ],
+      "gold_missing": [
+        "error_details"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "1",
+      "questions": [
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b07",
+      "pred_missing": [
+        "environment",
+        "expected_result",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "expected_result"
+      ],
+      "pred_severity": "high",
+      "gold_severity": "medium",
+      "title": "sometimes the chat page freezes when i send a long message, i have to reload",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "Which browser / OS / device and app version did you use?"
+      ]
+    },
+    {
+      "id": "b08",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "low",
+      "gold_severity": "low",
+      "title": "Typo on the home page: 'Wellcome' instead of 'Welcome'",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b09",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "critical",
+      "title": "If you change the user id in the URL /api/orders",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b10",
+      "pred_missing": [
+        "error_details",
+        "frequency"
+      ],
+      "gold_missing": [
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "When I try to upload a profile picture (png, 3 MB) nothing happens after I pr...",
+      "questions": [
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b11",
+      "pred_missing": [
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "error_details",
+        "expected_result",
+        "frequency"
+      ],
+      "pred_severity": "high",
+      "gold_severity": "high",
+      "title": "the app crashes on android when i rotate the phone on the quiz screen",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b12",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "high",
+      "gold_severity": "high",
+      "title": "Course save gives a 500 error after editing the title",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?"
+      ]
+    },
+    {
+      "id": "b13",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "search returns wrong results",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b14",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "error_details",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Deadline dates on the assignments page are shown one day earlier than in the ...",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b15",
+      "pred_missing": [
+        "actual_result",
+        "expected_result"
+      ],
+      "gold_missing": [],
+      "pred_severity": "low",
+      "gold_severity": "medium",
+      "title": "Export to PDF button: on Safari 18 (macOS 15) the downloaded file is empty (0...",
+      "questions": [
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?"
+      ]
+    },
+    {
+      "id": "b16",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "critical",
+      "title": "кнопка оплаты не работает, деньги списались два раза",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b17",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Notifications: the bell counter shows 3 but the list is empty",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "Which browser / OS / device and app version did you use?",
+        "Does it happen every time or only sometimes?",
+        "Was there an error message, status code or console log? Please paste it."
+      ]
+    },
+    {
+      "id": "b18",
+      "pred_missing": [
+        "actual_result",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [],
+      "pred_severity": "high",
+      "gold_severity": "critical",
+      "title": "nobody can log in since the last deploy, everyone gets \"Invalid token\" on the...",
+      "questions": [
+        "What exact steps lead to the bug (page, button, input values)?",
+        "What did you expect to happen instead?",
+        "What actually happened on the screen?",
+        "Does it happen every time or only sometimes?"
+      ]
+    }
+  ]
+}
