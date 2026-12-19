@@ -38,6 +38,20 @@ the model in the product, and it ran the tests itself after each change.
 The React frontend in `frontend/` was started before the backend; the backend allows CORS for its Vite dev
 server so both frontends use the same API.
 
+## D9. Free model through OpenRouter instead of the paid Claude API
+**Decision:** for the evaluation and the demo we use a free model on OpenRouter
+(`nvidia/nemotron-3-ultra-550b-a55b:free`, chosen because it supports tool calling). The Claude analyzer
+stays in the code and works with `ANTHROPIC_API_KEY`.
+**Why:** the Claude API is billed separately from a Claude chat subscription (minimum top-up $5) and our
+team has no budget; the course does not require a paid tool. OpenRouter is OpenAI-compatible with
+function calling, so the design did not change: the same system prompt, the same forced tool with the
+`BugReport` schema, the same Pydantic validation and one retry.
+**Why a fixed model and not `openrouter/free`:** that router picks a random free model for every request,
+so the evaluation would mix several models and could not be repeated. Each result row in
+`eval/results/openrouter.json` records which model really answered.
+**Trade-offs:** free models are weaker and less stable than Claude, have limits (≈20/min, 50/day) and can
+disappear from the free list; the analyzer retries on HTTP 429 and the model is set in `.env`.
+
 ## Where the agent was wrong and how we noticed
 1. **Regex word boundary bug.** The agent wrote the severity rule `\b(crash|freez)\b`. It does not match
    "crashes" or "freezes". We noticed because the agent's own test

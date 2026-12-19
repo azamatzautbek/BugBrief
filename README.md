@@ -1,7 +1,7 @@
 # BugBrief — AI Bug Report Assistant
 
 Student teams lose time on bug reports like *"login doesnt work pls fix"*. BugBrief takes a rough bug
-description and uses **Claude** to turn it into a structured ticket:
+description and uses an LLM (**Claude**, or a free model through **OpenRouter**) to turn it into a structured ticket:
 
 - title, summary, steps to reproduce, expected / actual result, environment, frequency, error details
 - **missing information** — which of these the reporter did not give
@@ -38,13 +38,21 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # Windows: copy .env.example .env
-# put your key in .env:  ANTHROPIC_API_KEY=sk-ant-...
+# put ONE key in .env:
+#   OPENROUTER_API_KEY=...   free model, key from https://openrouter.ai/settings/keys
+#   ANTHROPIC_API_KEY=...    Claude API (paid)
 uvicorn app.main:app --reload
 ```
 
 Open http://127.0.0.1:8000.
 
-**No API key?** Leave `ANTHROPIC_API_KEY` empty: the app starts with the rule-based *baseline*
+**Free option (what we use).** With `OPENROUTER_API_KEY` the app uses a free model on OpenRouter
+(`OPENROUTER_MODEL`, default `nvidia/nemotron-3-ultra-550b-a55b:free`). Free models allow about
+20 requests per minute and 50 per day; the analyzer waits and retries on HTTP 429. The list of free
+models changes often: if the default disappears, pick another one that supports tool calling at
+https://openrouter.ai/models?max_price=0&supported_parameters=tools.
+
+**No API key at all?** Leave both keys empty: the app starts with the rule-based *baseline*
 analyzer (the badge in the top right shows which analyzer is active). Everything works, only the
 quality is lower.
 
@@ -83,7 +91,8 @@ with the fields that are really missing, the correct severity, and duplicate gro
 
 ```bash
 python -m eval.run_eval --analyzer baseline
-python -m eval.run_eval --analyzer claude      # needs ANTHROPIC_API_KEY, ~18 API calls
+python -m eval.run_eval --analyzer openrouter  # needs OPENROUTER_API_KEY, 18 free calls
+python -m eval.run_eval --analyzer claude      # needs ANTHROPIC_API_KEY, ~18 API calls (paid)
 python -m eval.run_eval --compare              # writes eval/results/summary.md
 ```
 

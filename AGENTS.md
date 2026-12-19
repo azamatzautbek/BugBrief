@@ -20,7 +20,7 @@ bug reports with Claude. Read `PLAN.md` before you start.
 9. If something in this file or in the plan looks wrong, stop and ask instead of guessing.
 
 ## Layout
-- `app/analyzers/` — `claude.py`, `baseline.py`, `base.py`
+- `app/analyzers/` — `claude.py`, `openrouter.py` (free models), `baseline.py`, `base.py`
 - `app/main.py` — routes, `create_app()` factory (tests inject an analyzer and a temp DB)
 - `app/duplicates.py`, `app/db.py`, `app/schemas.py`
 - `eval/` — dataset, `run_eval.py`, rubric
