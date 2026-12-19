@@ -90,6 +90,17 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    by Pydantic; counted in `json_as_text_fallbacks`); the paid-only `particle-1` was removed; progress is
    saved after each case.
 
+8. **Python 3.15 crash: two wrong guesses (frontend session, Darkhan).** On Darkhan's Mac the backend
+   started, but Python crashed ("Python quit unexpectedly") on the first request from the React page. The
+   agent first guessed that uvicorn's optional native parts (uvloop, httptools, watchfiles) were the cause
+   and suggested `--loop asyncio --http h11`: the server still crashed on the first database query. Then it
+   suggested `DISABLE_SQLALCHEMY_CEXT_RUNTIME=1`, which SQLAlchemy 2.1 ignores: it crashed again. Only
+   `python -X faulthandler` showed the real place: a segmentation fault in SQLAlchemy's compiled Cython
+   module `sql/_cache_key_cy` built for Python 3.15 (the only Python installed on that Mac). Workaround on
+   that machine: the `*_cy*.so` files were moved out of the venv, SQLAlchemy then uses its pure-Python code
+   and everything works. Lessons: get the crash trace before guessing; the README says "Python 3.11+", but
+   the project is tested on 3.12/3.13 and very new Python versions can break compiled dependencies.
+
 ## D8. Clean commit history
 One early commit was made from a laptop where git was configured with a different GitHub account. We
 rewrote its author to `azamatzautbek` and force-pushed, so the history shows only the team's accounts.

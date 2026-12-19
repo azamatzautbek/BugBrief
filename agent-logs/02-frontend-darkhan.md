@@ -29,9 +29,15 @@ is exported from the Claude app by the member.
    a duplicate, clicking saved reports and the duplicate link, Copy as Markdown (read the clipboard),
    502 and "backend not running" (simulated by intercepting the request), loading state, phone width.
 8. The backend was not changed.
-9. Committed in four small commits under the member's GitHub account. Push from the agent's workspace was
-   refused (no write access yet), a second try after the member accepted the collaborator invitation was refused too (the Claude GitHub connection had no write access), so the agent made a patch file and the member applied it with `git am` and pushed from his own computer.
-
+9. Committed in four small commits under the member's GitHub account. Push from the agent's cloud workspace
+   was refused (no write access), also after the member accepted the collaborator invitation. With the
+   member's permission the agent cloned the repository into his `~/Projects` folder through the Claude
+   desktop app and applied the commits there with `git am`; pushing from that shell is blocked too, so the
+   member pushed from his own Terminal (first try: 403 because the invitation was not accepted yet).
+10. Running on the member's Mac: Node.js was not installed (`npm: command not found`), the member installed
+    it. The backend crashed on Python 3.15; after two wrong guesses the crash trace showed SQLAlchemy's
+    compiled module (see DECISIONS.md, item 8). After the fix the page worked end to end; the member took
+    the screenshot `docs/screenshots/11_react_frontend.png` (duplicate warning, saved reports list).
 ## Problems seen in the session
 - The first version of the "Copy as Markdown" button had no font size and looked smaller than the rest;
   the agent saw it on its own screenshot and fixed it.
@@ -39,8 +45,14 @@ is exported from the Claude app by the member.
   "Nothing is missing, the report is complete": the baseline finds the keywords but does not extract the
   text. The frontend shows exactly what the API returns, so this is visible on the page. Left for the team
   to decide (backend).
+- Two wrong guesses about the Python 3.15 crash (uvloop/httptools, then an environment variable that
+  SQLAlchemy 2.1 ignores) before it asked for a crash trace.
 - The agent could not test with a real AI model (no API key in its workspace); the screenshot for the
   report is taken by the member with the OpenRouter key.
 
 ## What the member checked / decided
-_Darkhan: fill in yourself — what you read in the code, what you ran on your computer, what you changed._
+- Gave the task from the team plan and chose the commit identity (`darhanqfzx`) and how to push.
+- Accepted the collaborator invitation and pushed the commits from his own computer.
+- Ran the backend and the frontend on his Mac, tested the page in Safari and reported every error with
+  the full terminal output, which is how the real cause of the crash was found.
+- Took the screenshot for the report.
