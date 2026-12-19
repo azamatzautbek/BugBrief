@@ -53,4 +53,30 @@ code, not from trusting the output. For the defense I must be able to explain ev
 
 ## Kunanbai Darkhan — frontend, UI, testing
 
-_Darkhan writes this part himself: which tool he used, what he delegated, where it failed, his opinion._
+### What I did myself and what I delegated
+I wrote the first version of the React frontend in `frontend/` myself: the page with the text area,
+the button and the layout, before the backend existed. For connecting it to the backend I used
+**Claude** as an agent (session log: `agent-logs/02-frontend-darkhan.md`). I gave it the task from our
+team plan: call `POST /api/analyze`, show the whole structured report with a severity badge,
+missing-info chips, questions and the duplicate warning, loading and error states, the saved reports
+list and "Copy as Markdown". Claude wrote `api.js`, `ReportView.jsx`, `SavedReports.jsx`, the new
+`App.jsx` and the styles, ran build and lint, and tested the page in a browser. I chose how to commit
+and push, ran everything on my own Mac and took the screenshot for the report.
+
+### What I liked
+- It checks its own work: it ran `npm run build`, `npm run lint` and clicked through the page in a
+  browser (errors 422 and 502, duplicates, Copy as Markdown) before saying it was done.
+- It works on its own: it read the backend code first, so it used the real API and field names, and it
+  found small things itself, for example that the time from the API comes without a time zone.
+- It is fast: the frontend part was ready and tested in less than an hour.
+
+### Where it failed
+Overall the work went well for me. The problems were with my computer, not with the frontend code:
+my Mac has only Python 3.15, and the backend crashed. Claude first made two wrong guesses about the
+cause, and only the crash trace (`python -X faulthandler`) showed the real problem in SQLAlchemy
+(DECISIONS.md, item 8). It also could not push to GitHub from its own environment, so I pushed myself.
+
+### What I would do differently
+I would keep the same way of working: give the agent one clear task, let it check its work, and then
+run it myself on my own computer.
+
