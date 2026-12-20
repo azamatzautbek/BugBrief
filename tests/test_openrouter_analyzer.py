@@ -48,6 +48,8 @@ def test_no_tool_call_then_tool_call():
     a, sent = make([(200, no_tool), (200, completion(VALID))])
     assert a.analyze("save gives 500 error").title.startswith("500")
     assert sent[1]["messages"][-1]["role"] == "user"
+    # second attempt uses JSON mode instead of tools
+    assert "tools" not in sent[1] and sent[1]["response_format"] == {"type": "json_object"}
 
 
 def test_rate_limit_is_retried():
@@ -61,9 +63,9 @@ def test_http_error_raises():
         a.analyze("save gives 500 error")
 
 
-def test_invalid_twice_raises():
+def test_invalid_every_time_raises():
     bad = completion(dict(VALID, severity="urgent"))
-    a, _ = make([(200, bad), (200, bad)])
+    a, _ = make([(200, bad), (200, bad), (200, bad)])
     with pytest.raises(AnalyzerError):
         a.analyze("save gives 500 error")
 
@@ -127,3 +129,11 @@ def test_broken_tool_json_is_not_echoed_back():
     assert a.analyze("save gives 500 error").severity == "high"
     assert all("tool_calls" not in m for m in sent[1]["messages"])
     assert sent[1]["messages"][-1]["role"] == "user"
+
+
+def test_json_mode_answer_after_no_tool_call():
+    no_tool = {"model": "m", "choices": [{"message": {"role": "assistant", "content": "I think the bug is..."}}]}
+    as_json = {"model": "m", "choices": [{"message": {"role": "assistant", "content": json.dumps(VALID)}}]}
+    a, sent = make([(200, no_tool), (200, as_json)])
+    assert a.analyze("save gives 500 error").severity == "high"
+    assert "JSON schema" in sent[1]["messages"][0]["content"]

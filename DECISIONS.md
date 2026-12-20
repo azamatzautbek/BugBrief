@@ -89,6 +89,10 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    is never echoed back; JSON written as text is accepted (outermost `{...}` + `json.loads`, still validated
    by Pydantic; counted in `json_as_text_fallbacks`); the paid-only `particle-1` was removed; progress is
    saved after each case.
+   Fourth run (20 Dec): Flint still failed about half of the cases — it answered in prose instead of calling
+   the tool, even after a retry. Fix: when there is no usable tool call, the next attempt does not send
+   tools at all but asks for one JSON object (`response_format: json_object`, the schema in the system
+   prompt), and there are now 2 retries. The answer still goes through `BugReport.model_validate`.
 
 8. **Python 3.15 crash: two wrong guesses (frontend session, Darkhan).** On Darkhan's Mac the backend
    started, but Python crashed ("Python quit unexpectedly") on the first request from the React page. The

@@ -32,7 +32,7 @@ class OpenRouterAnalyzer:
     name = "openrouter"
 
     def __init__(self, api_key: str | None, model: str, client: httpx.Client | None = None,
-                 max_retries: int = 1, rate_limit_retries: int = 3):
+                 max_retries: int = 2, rate_limit_retries: int = 3):
         if not api_key and client is None:
             raise AnalyzerError("OPENROUTER_API_KEY is not set")
         self.api_key = api_key
@@ -46,11 +46,11 @@ class OpenRouterAnalyzer:
         self.last_model: str | None = None  # the model that really answered (logged in the evaluation)
         self.text_fallbacks = 0  # how many answers came as JSON text instead of a tool call
 
-    def _post(self, messages: list[dict]) -> dict:
+    def _post(self, messages: list[dict], json_mode: bool = False) -> dict:
         errors = []
         for model in list(self.models):
             try:
-                data = self._post_one(model, messages)
+                data = self._post_one(model, messages, json_mode)
             except _ProviderDown as e:
                 errors.append(f"{model}: {e}")
                 log.warning("Model %s is not available, trying the next one: %s", model, e)
@@ -61,17 +61,25 @@ class OpenRouterAnalyzer:
             return data
         raise AnalyzerError("No free model is available right now: " + " | ".join(errors))
 
-    def _post_one(self, model: str, messages: list[dict]) -> dict:
+    def _post_one(self, model: str, messages: list[dict], json_mode: bool = False) -> dict:
         body = {
             "model": model,
             "temperature": 0,
-            "max_tokens": 1500,
+            "max_tokens": 2000,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
-            "tools": [{"type": "function", "function": {
-                "name": TOOL_NAME, "description": "Submit the structured bug report.",
-                "parameters": _tool_schema()}}],
-            "tool_choice": {"type": "function", "function": {"name": TOOL_NAME}},
         }
+        if json_mode:
+            # Fallback for weak free models that do not call tools: ask for one JSON object instead.
+            body["messages"][0] = {"role": "system", "content": SYSTEM_PROMPT.replace(
+                "Always answer by calling the submit_bug_report tool.",
+                "Answer with ONE JSON object only (no text, no markdown) that matches this JSON schema:\n"
+                + json.dumps(_tool_schema(), separators=(",", ":")))}
+            body["response_format"] = {"type": "json_object"}
+        else:
+            body["tools"] = [{"type": "function", "function": {
+                "name": TOOL_NAME, "description": "Submit the structured bug report.",
+                "parameters": _tool_schema()}}]
+            body["tool_choice"] = {"type": "function", "function": {"name": TOOL_NAME}}
         headers = {"Authorization": f"Bearer {self.api_key}", "X-Title": "BugBrief"}
         for attempt in range(self.rate_limit_retries + 1):
             try:
@@ -129,13 +137,15 @@ class OpenRouterAnalyzer:
         if args is not None:
             self.text_fallbacks += 1
             return args, False
-        raise AnalyzerError("The model did not call the submit_bug_report tool")
+        snippet = (msg.get("content") or "").strip().replace("\n", " ")[:120]
+        raise AnalyzerError(f"The model did not call the submit_bug_report tool (text: {snippet!r})")
 
     def analyze(self, description: str) -> BugReport:
         messages: list[dict] = [{"role": "user", "content": f"Bug description:\n<<<\n{description}\n>>>"}]
         last_error = ""
+        json_mode = False
         for attempt in range(self.max_retries + 1):
-            data = self._post(messages)
+            data = self._post(messages, json_mode)
             from_tool = False
             try:
                 args, from_tool = self._extract(data)
@@ -153,6 +163,9 @@ class OpenRouterAnalyzer:
                          "content": f"Validation failed, call the tool again with fixed JSON:\n{last_error}"},
                     ]
                 else:
+                    # No tool call or broken JSON: switch to JSON mode for the next attempt.
+                    json_mode = True
                     messages.append({"role": "user", "content":
-                                     f"You must call the {TOOL_NAME} tool. Error: {last_error}"})
+                                     f"Your answer could not be used ({last_error[:200]}). "
+                                     "Answer again with one valid JSON object only."})
         raise AnalyzerError(f"The model returned an invalid report: {last_error}")
