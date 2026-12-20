@@ -1,0 +1,445 @@
+{
+  "analyzer": "openrouter",
+  "model": "recursive/flint-v1.1:free,openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3.5-super-vl:free",
+  "cases": 18,
+  "valid_rate": 0.722,
+  "missing_info": {
+    "precision": 0.815,
+    "recall": 0.815,
+    "f1": 0.815,
+    "exact_set_match": 0.278
+  },
+  "missing_info_per_field": {
+    "steps_to_reproduce": {
+      "precision": 0.583,
+      "recall": 1.0,
+      "f1": 0.737
+    },
+    "expected_result": {
+      "precision": 0.75,
+      "recall": 0.857,
+      "f1": 0.8
+    },
+    "actual_result": {
+      "precision": 0.667,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "environment": {
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.947
+    },
+    "frequency": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "error_details": {
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1": 0.952
+    }
+  },
+  "severity": {
+    "accuracy": 0.667,
+    "within_one_level": 0.722
+  },
+  "questions": {
+    "avg_per_report": 4.23,
+    "missing_fields_with_question": 1.0
+  },
+  "avg_latency_s": 94.642,
+  "answered_by": [
+    "recursive/flint-v1.1:free"
+  ],
+  "json_as_text_fallbacks": 3,
+  "errors": [
+    {
+      "id": "b02",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b09",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b11",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b14",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b15",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    }
+  ],
+  "duplicates": {
+    "threshold": 0.25,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "rows": [
+    {
+      "id": "b01",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "high",
+      "gold_severity": "high",
+      "title": "Login does not work on the site",
+      "questions": [
+        "What actions lead to the login failure (which page, button, or credentials)?",
+        "What should happen when login works correctly?",
+        "What actually happens when login is attempted (error message, redirect, or nothing)?",
+        "What browser, OS, device, and app version are you using?",
+        "How often does the login failure occur (always, sometimes)?",
+        "Is there any error message, status code, or log output?"
+      ]
+    },
+    {
+      "id": "b02",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b03",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "low",
+      "gold_severity": "low",
+      "title": "Dark mode toggle icon misaligned on mobile",
+      "questions": [
+        "What are the exact steps to reproduce the misalignment?",
+        "What is the expected alignment of the dark mode toggle icon?",
+        "Which mobile device, browser, and OS are you using?",
+        "Does the misalignment occur every time or only sometimes?",
+        "Is there any error message, console output, or screenshot showing the issue?"
+      ]
+    },
+    {
+      "id": "b04",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "critical",
+      "gold_severity": "critical",
+      "title": "Deleting one task removes all project tasks permanently",
+      "questions": [
+        "What are the exact steps to reproduce (which task is deleted and which action triggers the deletion)?",
+        "What is the expected behavior — should only the deleted task be removed?",
+        "What environment are you using (browser, OS, app version, local/staging/prod)?",
+        "How often does this happen (always, sometimes, 1 of N tries)?",
+        "Is there any error message, log entry, or screenshot?"
+      ]
+    },
+    {
+      "id": "b05",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Profile photo upload is broken",
+      "questions": [
+        "What actions do you perform that trigger the profile photo upload failure?",
+        "What should happen when a profile photo is uploaded?",
+        "What actually happens when you try to upload a profile photo?",
+        "What browser, OS, device, or environment (local, staging, prod) are you using?",
+        "How often does the upload fail (always, sometimes, 1 of N tries)?",
+        "Is there any error message, status code, log entry, or screenshot of the failure?"
+      ]
+    },
+    {
+      "id": "b06",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "error_details"
+      ],
+      "gold_missing": [
+        "error_details"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Duplicate email on /register silently reloads page and clears form",
+      "questions": [
+        "Is there any error message, status code, or log output when submitting an already-used email?"
+      ]
+    },
+    {
+      "id": "b07",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "expected_result",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "expected_result"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Chat page freezes when sending a long message",
+      "questions": [
+        "What exact steps lead to the freeze (e.g., typing a long message and pressing send)?",
+        "What is the expected behavior when a long message is sent (e.g., message should send and page stay responsive)?",
+        "Which browser, OS, device, and app version are you using (or is it local, staging, prod)?"
+      ]
+    },
+    {
+      "id": "b08",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "low",
+      "gold_severity": "low",
+      "title": "Typo on home page: 'Wellcome' instead of 'Welcome'",
+      "questions": [
+        "What actions lead to the home page where the typo appears?",
+        "In which environment (e.g., local, staging, prod) does this occur?",
+        "How often does the typo appear (always, sometimes, 1 of N tries)?",
+        "Is there any error message, log entry, or screenshot related to the typo?"
+      ]
+    },
+    {
+      "id": "b09",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b10",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "error_details",
+        "frequency"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Profile picture upload does nothing after pressing Upload",
+      "questions": [
+        "What are the exact steps to reproduce (which page, which button, how the file is selected)?",
+        "How often does this happen (always, sometimes, or only for certain files/sizes)?",
+        "Is there any error message, console output, network response, or screenshot?"
+      ]
+    },
+    {
+      "id": "b11",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b12",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "high",
+      "title": "Course save fails with 500 error after editing title",
+      "questions": [
+        "What are the exact steps to reproduce (page, field edited, save action)?",
+        "What browser, OS, and application version are you using?",
+        "Does this happen every time you edit the title and save, or only sometimes?",
+        "Is there an error message, log entry, or screenshot for the 500 error?"
+      ]
+    },
+    {
+      "id": "b13",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "actual_result",
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Search returns wrong results",
+      "questions": [
+        "What actions lead to the search returning wrong results?",
+        "What are the correct search results that should be returned?",
+        "What are the actual wrong results that are returned?",
+        "What browser, OS, device, or app version are you using?",
+        "How often does this happen (always, sometimes, 1 in N)?",
+        "Are there any error messages, logs, or screenshots?"
+      ]
+    },
+    {
+      "id": "b14",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b15",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b16",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "expected_result",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "critical",
+      "gold_severity": "critical",
+      "title": "Payment button does not work; money deducted twice",
+      "questions": [
+        "What steps lead to the payment button not working?",
+        "What is the expected behavior when the payment button is used?",
+        "In which environment does this occur (local, staging, prod)?",
+        "How often does the bug happen (always, sometimes, 1 of N tries)?",
+        "Is there any error message, log entry, or screenshot?",
+        "Which payment flow/page is affected?"
+      ]
+    },
+    {
+      "id": "b17",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [
+        "environment",
+        "error_details",
+        "frequency",
+        "steps_to_reproduce"
+      ],
+      "pred_severity": "medium",
+      "gold_severity": "medium",
+      "title": "Notifications: bell counter shows 3 but list is empty",
+      "questions": [
+        "What steps lead to the bell counter showing 3 while the notifications list is empty?",
+        "What browser, OS, device, and app version are you using, and is this local, staging, or production?",
+        "Does this happen every time you check, or only sometimes?",
+        "Is there any error message, log output, or screenshot related to this issue?"
+      ]
+    },
+    {
+      "id": "b18",
+      "answered_by": "recursive/flint-v1.1:free",
+      "requested_model": "recursive/flint-v1.1:free",
+      "pred_missing": [
+        "expected_result",
+        "steps_to_reproduce"
+      ],
+      "gold_missing": [],
+      "pred_severity": "critical",
+      "gold_severity": "critical",
+      "title": "Login fails with 'Invalid token' for all users after deploy",
+      "questions": [
+        "What are the exact steps to reproduce (e.g., which page, which credentials, what action triggers the login attempt)?",
+        "What is the expected result of a successful login (e.g., redirect to the dashboard)?"
+      ]
+    }
+  ]
+}

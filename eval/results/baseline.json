@@ -50,6 +50,11 @@
     "missing_fields_with_question": 1.0
   },
   "avg_latency_s": 0.0,
+  "answered_by": [
+    "baseline"
+  ],
+  "json_as_text_fallbacks": 0,
+  "errors": [],
   "duplicates": {
     "threshold": 0.25,
     "tp": 2,
@@ -62,6 +67,8 @@
   "rows": [
     {
       "id": "b01",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "environment",
         "error_details",
@@ -89,6 +96,8 @@
     },
     {
       "id": "b02",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result"
       ],
@@ -104,6 +113,8 @@
     },
     {
       "id": "b03",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -132,6 +143,8 @@
     },
     {
       "id": "b04",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -159,6 +172,8 @@
     },
     {
       "id": "b05",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -189,6 +204,8 @@
     },
     {
       "id": "b06",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "error_details"
       ],
@@ -204,6 +221,8 @@
     },
     {
       "id": "b07",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "environment",
         "expected_result",
@@ -224,6 +243,8 @@
     },
     {
       "id": "b08",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "environment",
         "error_details",
@@ -249,6 +270,8 @@
     },
     {
       "id": "b09",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -276,6 +299,8 @@
     },
     {
       "id": "b10",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "error_details",
         "frequency"
@@ -294,6 +319,8 @@
     },
     {
       "id": "b11",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "error_details",
         "expected_result",
@@ -317,6 +344,8 @@
     },
     {
       "id": "b12",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -343,6 +372,8 @@
     },
     {
       "id": "b13",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "environment",
         "error_details",
@@ -371,6 +402,8 @@
     },
     {
       "id": "b14",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -397,6 +430,8 @@
     },
     {
       "id": "b15",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "expected_result"
@@ -412,6 +447,8 @@
     },
     {
       "id": "b16",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "environment",
@@ -441,6 +478,8 @@
     },
     {
       "id": "b17",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "environment",
         "error_details",
@@ -465,6 +504,8 @@
     },
     {
       "id": "b18",
+      "answered_by": "baseline",
+      "requested_model": null,
       "pred_missing": [
         "actual_result",
         "expected_result",

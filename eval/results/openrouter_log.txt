@@ -1,0 +1,129 @@
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+  b01: ok (recursive/flint-v1.1:free, 181.4s)
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 2): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 3): The model did not call the submit_bug_report tool (text: '')
+  b02: ERROR The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')
+  b03: ok (recursive/flint-v1.1:free, 88.5s)
+  b04: ok (recursive/flint-v1.1:free, 67.8s)
+  b05: ok (recursive/flint-v1.1:free, 45.6s)
+  b06: ok (recursive/flint-v1.1:free, 50.3s)
+  b07: ok (recursive/flint-v1.1:free, 107.8s)
+  b08: ok (recursive/flint-v1.1:free, 80.0s)
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 2): The model did not call the submit_bug_report tool (text: '{"title":"Unauthenticated access to other users\' orders via user id parameter","summary":"Changing the user id in the UR')
+Invalid report from recursive/flint-v1.1:free (attempt 3): The model did not call the submit_bug_report tool (text: '')
+  b09: ERROR The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')
+  b10: ok (recursive/flint-v1.1:free, 68.8s)
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 2): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 3): The model did not call the submit_bug_report tool (text: '')
+  b11: ERROR The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+  b12: ok (recursive/flint-v1.1:free, 175.2s)
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+  b13: ok (recursive/flint-v1.1:free, 183.0s)
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 2): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 3): The model did not call the submit_bug_report tool (text: '')
+  b14: ERROR The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 1): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 2): The model did not call the submit_bug_report tool (text: '')
+Invalid report from recursive/flint-v1.1:free (attempt 3): The model did not call the submit_bug_report tool (text: '')
+  b15: ERROR The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')
+  b16: ok (recursive/flint-v1.1:free, 44.3s)
+  b17: ok (recursive/flint-v1.1:free, 52.1s)
+  b18: ok (recursive/flint-v1.1:free, 85.6s)
+{
+  "analyzer": "openrouter",
+  "model": "recursive/flint-v1.1:free,openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3.5-super-vl:free",
+  "cases": 18,
+  "valid_rate": 0.722,
+  "missing_info": {
+    "precision": 0.815,
+    "recall": 0.815,
+    "f1": 0.815,
+    "exact_set_match": 0.278
+  },
+  "missing_info_per_field": {
+    "steps_to_reproduce": {
+      "precision": 0.583,
+      "recall": 1.0,
+      "f1": 0.737
+    },
+    "expected_result": {
+      "precision": 0.75,
+      "recall": 0.857,
+      "f1": 0.8
+    },
+    "actual_result": {
+      "precision": 0.667,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "environment": {
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.947
+    },
+    "frequency": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "error_details": {
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1": 0.952
+    }
+  },
+  "severity": {
+    "accuracy": 0.667,
+    "within_one_level": 0.722
+  },
+  "questions": {
+    "avg_per_report": 4.23,
+    "missing_fields_with_question": 1.0
+  },
+  "avg_latency_s": 94.642,
+  "answered_by": [
+    "recursive/flint-v1.1:free"
+  ],
+  "json_as_text_fallbacks": 3,
+  "errors": [
+    {
+      "id": "b02",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b09",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b11",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b14",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    },
+    {
+      "id": "b15",
+      "error": "The model returned an invalid report: The model did not call the submit_bug_report tool (text: '')"
+    }
+  ],
+  "duplicates": {
+    "threshold": 0.25,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  }
+}
+
+| analyzer | valid | missing P | missing R | missing F1 | exact set | severity acc | severity ±1 |
+|---|---|---|---|---|---|---|---|
+| baseline | 1.0 | 0.675 | 0.963 | 0.794 | 0.278 | 0.611 | 0.833 |
+| openrouter | 0.722 | 0.815 | 0.815 | 0.815 | 0.278 | 0.667 | 0.722 |
