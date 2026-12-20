@@ -24,6 +24,7 @@ FieldName = Literal[
 ]
 Severity = Literal["critical", "high", "medium", "low"]
 SEVERITY_ORDER: list[str] = ["low", "medium", "high", "critical"]
+EMPTY_WORDS = {"", "null", "none", "n/a", "na", "not provided", "unknown", "-"}
 
 
 class AnalyzeRequest(BaseModel):
@@ -50,6 +51,22 @@ class BugReport(BaseModel):
     severity_reason: str
     missing_info: list[FieldName] = Field(default_factory=list)
     follow_up_questions: list[str] = Field(default_factory=list, max_length=6)
+
+    @field_validator("expected_result", "actual_result", "environment", "frequency", "error_details",
+                     mode="before")
+    @classmethod
+    def null_words_are_empty(cls, v):
+        # Weak models sometimes write the word "null" instead of JSON null.
+        if isinstance(v, str) and v.strip().lower() in EMPTY_WORDS:
+            return None
+        return v
+
+    @field_validator("steps_to_reproduce", mode="before")
+    @classmethod
+    def drop_empty_steps(cls, v):
+        if isinstance(v, list):
+            return [s for s in v if not (isinstance(s, str) and s.strip().lower() in EMPTY_WORDS)]
+        return v
 
     @field_validator("missing_info")
     @classmethod

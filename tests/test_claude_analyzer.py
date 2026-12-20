@@ -80,3 +80,12 @@ def test_duplicate_missing_fields_are_removed():
     data = dict(VALID, missing_info=["frequency", "frequency"], follow_up_questions=["How often?"])
     rep = ClaudeAnalyzer(api_key=None, model="m", client=FakeClient([tool_response(data)])).analyze("x" * 20)
     assert rep.missing_info == ["frequency"]
+
+
+def test_null_word_becomes_empty_field():
+    data = dict(VALID, expected_result="null", environment="None", frequency="N/A",
+                steps_to_reproduce=["null"])
+    rep = ClaudeAnalyzer(api_key=None, model="m", client=FakeClient([tool_response(data)])).analyze("x" * 20)
+    assert rep.expected_result is None and rep.environment is None and rep.frequency is None
+    assert rep.steps_to_reproduce == []
+    assert rep.actual_result == "500 Internal Server Error"
