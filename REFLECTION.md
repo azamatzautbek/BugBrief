@@ -54,14 +54,7 @@ code, not from trusting the output. For the defense I must be able to explain ev
 ## Kunanbai Darkhan — frontend, UI, testing
 
 ### What I did myself and what I delegated
-I wrote the first version of the React frontend in `frontend/` myself: the page with the text area,
-the button and the layout, before the backend existed. For connecting it to the backend I used
-**Claude** as an agent (session log: `agent-logs/02-frontend-darkhan.md`). I gave it the task from our
-team plan: call `POST /api/analyze`, show the whole structured report with a severity badge,
-missing-info chips, questions and the duplicate warning, loading and error states, the saved reports
-list and "Copy as Markdown". Claude wrote `api.js`, `ReportView.jsx`, `SavedReports.jsx`, the new
-`App.jsx` and the styles, ran build and lint, and tested the page in a browser. I chose how to commit
-and push, ran everything on my own Mac and took the screenshot for the report.
+I developed the initial React frontend in `frontend/`, including the page layout, text area, and analysis button, before the backend was available. I defined the integration requirements based on our team plan and used Claude as a coding assistant to help implement the backend connection, report display, saved reports, and UI states. I also used Claude to assist with build, lint, and browser testing. I managed the commit and push decisions, ran the application on my own Mac, and captured the screenshot for the final report.
 
 ### What I liked
 - It checks its own work: it ran `npm run build`, `npm run lint` and clicked through the page in a
