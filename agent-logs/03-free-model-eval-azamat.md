@@ -32,4 +32,4 @@ the agent to explain the difference, and we chose free models on OpenRouter (DEC
 - Ran every evaluation myself and sent the agent the real terminal logs — the agent could not reach
   the API from its environment, so every fix was based on my logs.
 - Did not accept a result with errors as "the LLM score": the numbers are written only after a full run.
-- Accidentally pasted my API key into the chat → revoked it and created a new one.
+- Accidentally pasted my API key into the chat; the agent told me to revoke it and create a new one.
