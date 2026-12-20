@@ -105,6 +105,12 @@ disappear from the free list; the analyzer retries on HTTP 429 and the model is 
    and everything works. Lessons: get the crash trace before guessing; the README says "Python 3.11+", but
    the project is tested on 3.12/3.13 and very new Python versions can break compiled dependencies.
 
+8. **The word "null" as a value.** While checking the app on our laptop through the React frontend, the
+   report showed `null` as text in "Expected result", "Environment" and other fields: the free model
+   wrote the string "null" instead of JSON null, and our schema accepted it as a normal value. Found by
+   looking at the real UI, not by tests. Fix: a Pydantic validator turns "null", "none", "n/a" and similar
+   words into an empty field; test `test_null_word_becomes_empty_field`.
+
 ## D8. Clean commit history
 One early commit was made from a laptop where git was configured with a different GitHub account. We
 rewrote its author to `azamatzautbek` and force-pushed, so the history shows only the team's accounts.

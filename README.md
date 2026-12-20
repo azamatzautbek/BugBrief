@@ -80,7 +80,7 @@ Interactive docs: http://127.0.0.1:8000/docs
 python -m pytest -q
 ```
 
-37 tests: API endpoints, validation, error handling (502 when the model fails), the Claude analyzer
+38 tests: API endpoints, validation, error handling (502 when the model fails), the Claude analyzer
 with a **fake client** (valid answer, invalid → retry, no tool call, no key), the OpenRouter analyzer
 with a **mock HTTP transport** (model fallback, busy provider, JSON mode, broken JSON, rate limit),
 baseline rules, duplicate detection, dataset labels. Tests need no API key and no network.
