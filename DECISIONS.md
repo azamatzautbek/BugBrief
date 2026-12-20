@@ -111,4 +111,6 @@ recall 0.963), exact set 0.278, severity accuracy 0.611 (0.833 within one level)
 The baseline finds almost every missing field but also flags many fields that are present
 (for example `actual_result` precision 0.1): the keywords cannot tell "it shows a blank page" is an
 actual result. This is exactly where the LLM should help.
-_Claude: fill after running `python -m eval.run_eval --analyzer claude`._
+**LLM (free OpenRouter models):** the first runs on 19 Dec did not finish because the free providers were
+down or overloaded (see "Where the agent was wrong", item 7). The numbers go here and in
+`eval/results/openrouter.json` after a complete run.
