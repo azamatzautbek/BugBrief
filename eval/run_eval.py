@@ -152,8 +152,41 @@ def compare() -> str:
         elif name != "claude":
             lines.append(f"| {name} | not run yet |" + " |" * (len(header) - 2))
     table = "\n".join(lines)
+    fair = fair_comparison()
+    if fair:
+        table += "\n\n" + fair
     (RESULTS / "summary.md").write_text(table + "\n", encoding="utf-8")
     return table
+
+
+def _row_stats(rows: list[dict], ids: set[str]) -> list[str]:
+    tp = fp = fn = exact = sev = n = 0
+    for r in rows:
+        if r["id"] not in ids or "error" in r:
+            continue
+        n += 1
+        p, g = set(r["pred_missing"]), set(r["gold_missing"])
+        tp += len(p & g); fp += len(p - g); fn += len(g - p)
+        exact += p == g
+        sev += r["pred_severity"] == r["gold_severity"]
+    m = prf(tp, fp, fn)
+    return [str(n), str(m["precision"]), str(m["recall"]), str(m["f1"]), str(round(exact / n, 3)), str(round(sev / n, 3))]
+
+
+def fair_comparison() -> str:
+    """Compare analyzers only on the cases where every LLM analyzer returned a valid report."""
+    loaded = {n: json.loads((RESULTS / f"{n}.json").read_text(encoding="utf-8"))
+              for n in ["baseline", "openrouter", "claude"] if (RESULTS / f"{n}.json").exists()}
+    llms = [n for n in loaded if n != "baseline"]
+    if not llms:
+        return ""
+    ids = set.intersection(*[{r["id"] for r in loaded[n]["rows"] if "error" not in r} for n in llms])
+    header = ["analyzer", "cases", "missing P", "missing R", "missing F1", "exact set", "severity acc"]
+    lines = [f"Same {len(ids)} cases where the LLM returned a valid report:", "",
+             "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for n, r in loaded.items():
+        lines.append("| " + " | ".join([n] + _row_stats(r["rows"], ids)) + " |")
+    return "\n".join(lines)
 
 
 def main():
