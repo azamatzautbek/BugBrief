@@ -1,6 +1,6 @@
 # REFLECTION
 
-## Zautbek Azamat — backend, Claude integration, evaluation
+## Zautbek Azamat — backend, LLM integration, evaluation
 
 ### What I delegated to the agent
 I used Claude as an agent: it read our proposal and the Final Project requirements page, then planned,
@@ -14,8 +14,9 @@ I kept these decisions for myself:
 - to keep the React frontend that was already in `frontend/` instead of replacing it with the agent's static page;
 - that the repository history shows only our own accounts (I rewrote the author of one commit made from a
   laptop where git was configured with a different account, and force-pushed it);
-- to delay the final numbers for Claude until we run them with our own key, instead of using numbers
-  the agent could not measure.
+- not to pay for the Claude API and to use free OpenRouter models instead, after comparing both options;
+- to accept only numbers from a complete evaluation run on my own laptop, never numbers the agent could
+  not measure — even when the first runs failed again and again.
 
 ### Where the agent helped
 - Boring but error-prone code: FastAPI routes, SQLAlchemy models, pytest fixtures with a temporary
@@ -36,6 +37,14 @@ I kept these decisions for myself:
   on its own screenshot and fixed the CSS, but it shows the agent does not see the UI unless it looks.
 - **It does not know our team.** It did not know a frontend already existed in the repository until it
   cloned it; it would have overwritten it if I had told it to simply "replace the project".
+
+### What the free models taught me
+The evaluation took four runs over two days. Free providers were down ("DEGRADED"), overloaded (429), or
+the model answered in prose instead of calling the tool. Each time I sent the agent the real terminal log
+and it found the cause — once it was its own bug (it sent broken JSON back to the provider, so every model
+looked broken). The final run gave a clear answer: when the free model answers, it is much better than the
+rules on severity (0.923 vs 0.615, 3 of 4 critical bugs found vs 0), but it failed in 5 of 18 cases and
+needed ~95 s per report. "Free" cost us a lot of time; for a real team I would pay for a stronger model.
 
 ### What I would do differently
 - Write the evaluation set in week 1, before the prompt, and keep 10 held-out cases for the final
