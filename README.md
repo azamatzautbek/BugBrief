@@ -47,7 +47,7 @@ uvicorn app.main:app --reload
 Open http://127.0.0.1:8000.
 
 **Free option (what we use).** With `OPENROUTER_API_KEY` the app uses a free model on OpenRouter
-(`OPENROUTER_MODEL`, a comma-separated fallback list, default starts with `google/gemma-4-31b-it:free`). Free models allow about
+(`OPENROUTER_MODEL`, a comma-separated fallback list, default starts with `recursive/flint-v1.1:free`). Free models allow about
 20 requests per minute and 50 per day; the analyzer waits and retries on HTTP 429. The list of free
 models changes often: if the default disappears, pick another one that supports tool calling at
 https://openrouter.ai/models?max_price=0&supported_parameters=tools.
