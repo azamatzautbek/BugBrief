@@ -96,6 +96,10 @@ python -m eval.run_eval --analyzer claude      # needs ANTHROPIC_API_KEY, ~18 AP
 python -m eval.run_eval --compare              # writes eval/results/summary.md
 ```
 
+**Results (20 Dec 2026, see `eval/results/summary.md`):** on the 13 cases where the free LLM answered,
+severity accuracy 0.923 vs 0.615 for the rules and missing-info F1 0.889 vs 0.854; but the free model gave
+no valid answer in 5 of 18 cases and needs ~95 s per report.
+
 Metrics: precision / recall / F1 of missing-info detection, exact-set match, severity accuracy and
 "within one level", valid-JSON rate, duplicate precision / recall. Clarity and faithfulness are scored
 by a person with `eval/RUBRIC.md`. Results are in `eval/results/` and discussed in `DECISIONS.md`.

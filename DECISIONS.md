@@ -115,6 +115,17 @@ recall 0.963), exact set 0.278, severity accuracy 0.611 (0.833 within one level)
 The baseline finds almost every missing field but also flags many fields that are present
 (for example `actual_result` precision 0.1): the keywords cannot tell "it shows a blank page" is an
 actual result. This is exactly where the LLM should help.
-**LLM (free OpenRouter models):** the first runs on 19 Dec did not finish because the free providers were
-down or overloaded (see "Where the agent was wrong", item 7). The numbers go here and in
-`eval/results/openrouter.json` after a complete run.
+**LLM (free OpenRouter, run on 20 Dec):** all valid answers came from `recursive/flint-v1.1:free`.
+
+| analyzer | valid | missing F1 | severity acc |
+|---|---|---|---|
+| baseline, all 18 cases | 1.000 | 0.794 | 0.611 |
+| LLM, all 18 cases (a failure counts as wrong) | 0.722 | 0.815 | 0.667 |
+| baseline, the 13 cases the LLM answered | — | 0.854 | 0.615 |
+| LLM, the same 13 cases | — | 0.889 | **0.923** |
+
+When it answers, the LLM is clearly better on severity (it found 3 of the 4 critical bugs, the baseline 0;
+the 4th critical case is one the LLM did not answer) and a bit better on missing info (fewer false alarms).
+But the free model failed in 5 of 18 cases (empty answer / no tool call after 2 retries) and took about
+95 s per report. It over-flags `steps_to_reproduce` (precision 0.583). Claude was not measured (no budget);
+a stronger model would probably fix reliability, but that is a hypothesis, not a result.
